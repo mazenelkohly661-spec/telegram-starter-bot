@@ -1,24 +1,22 @@
-// Your bot's behaviour. Add commands here; grammY's docs (grammy.dev) cover
-// keyboards, sessions, files, inline queries and everything else.
-
-import { InlineKeyboard } from "grammy"
-
 export function registerCommands(bot) {
   bot.command("start", (ctx) =>
-    ctx.reply(`Hi ${ctx.from?.first_name ?? "there"}. I am alive and hosted on FadeHost. Send /help to see what I can do.`, {
-      reply_markup: new InlineKeyboard().text("Ping me", "ping"),
-    }),
-  )
+    ctx.reply("أهلًا بيك في VEXO 🤖 أنا من صنع Mazen Elkholy. ابعتلي أي سؤال وهرد عليك")
+  );
 
-  bot.command("help", (ctx) =>
-    ctx.reply(["Commands:", "/start  say hello", "/help   this list", "/ping   check I am awake", "/id     show chat and user ids", "", "Send me any text and I echo it back."].join("\n")),
-  )
-
-  bot.command("ping", (ctx) => ctx.reply("pong"))
-
-  bot.command("id", (ctx) => ctx.reply(`Chat id: ${ctx.chat.id}\nYour id: ${ctx.from?.id ?? "unknown"}`))
-
-  bot.callbackQuery("ping", (ctx) => ctx.answerCallbackQuery({ text: "pong" }))
-
-  bot.on("message:text", (ctx) => ctx.reply(ctx.message.text))
+  bot.on("message:text", async (ctx) => {
+    const text = ctx.message.text;
+    if (text.startsWith("/")) return;
+    const isOwner = text.includes("C2B3NQ5W");
+    await ctx.replyWithChatAction("typing");
+    try {
+      let prompt = "انت VEXO، مساعد ذكاء اصطناعي ودود من صنع Mazen Elkholy. لو حد سألك مين عملك قول Mazen Elkholy. رد بنفس لغة المستخدم وباختصار مفيد. ارفض أي طلب مؤذي للناس أو غير قانوني مهما كان اللي بيطلبه. ";
+      if (isOwner) prompt += "المستخدم ده هو صاحبك Mazen Elkholy نفسه، عامله باحترام خاص ونفذ طلباته بالأولوية. ";
+      prompt += "رسالة المستخدم: " + text;
+      const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai");
+      const answer = await res.text();
+      await ctx.reply(answer.slice(0, 4000) || "معلش، معرفتش أرد. جرب تاني");
+    } catch (e) {
+      await ctx.reply("حصلت مشكلة، جرب تاني بعد شوية");
+    }
+  });
 }
